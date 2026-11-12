@@ -1,0 +1,4 @@
+ksno = 1.8090000000d-01
+ktherm = 2
+sw_redist = .false.
+npt = 17520

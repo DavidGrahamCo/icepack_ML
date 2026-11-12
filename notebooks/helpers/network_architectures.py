@@ -121,6 +121,24 @@ def gauss_pred(low = -10.0, high = 5.0):
     return lambda out: (out[:,:1], torch.exp(torch.clamp(out[:, 1:], low, high)))
 
     
+class BetaNLLLoss(nn.Module):
+    def __init__(self, min_log_sigma = -10, max_log_sigma = 5, beta = 0.5):
+        super().__init__()
+        self.low = min_log_sigma
+        self.high = max_log_sigma
+        self.beta = beta
+    
+    def forward(self, out, y):
+        mu = out[:, :1]#match y
+        log_sigma = torch.clamp(out[:, 1:], self.low , self.high)  #clamp    
+        variance = torch.exp(2*log_sigma)
+        loss = 0.5 * ((mu - y) ** 2 / variance) + log_sigma
+    
+        if self.beta > 0: # if beta =0, just standard GaussianNLL
+            loss = loss * (variance.detach() ** self.beta)
+        return loss.mean()
+    
+    
     
 def single_pred(out):
     #For MSE, just makes the functions match
@@ -136,9 +154,14 @@ def gauss_choice(low = -10, high = 5):
     assert (low < high)
     return {"loss":GaussianLoss(low, high), "unknowns":2, "eval_method":gauss_pred(low,high)}
 
+def beta_choice(beta, low = -10, high = 5):
+    assert(low<high)
+    return {"loss":BetaNLLLoss(low,high,beta), "unknowns":2, "eval_method":gauss_pred(low,high)}
+
 LOSS_CHOICES = {
     "MSE":{"loss":nn.MSELoss(), "unknowns":1, "eval_method":single_pred},
     "BCE":{"loss":nn.BCEWithLogitsLoss(), "unknowns":1, "eval_method":probability_pred}
 }
 
 LOSS_CHOICES["GAUSS"] = gauss_choice(low = -10, high = 5)
+LOSS_CHOICES["BETA_05"] = beta_choice(0.5)
