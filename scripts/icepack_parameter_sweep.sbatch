@@ -12,7 +12,7 @@
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=8G
 #SBATCH --time=04:00:00
-#SBATCH --array=0-3
+#SBATCH --array=0-4
 #SBATCH --export=NONE
 #SBATCH --output=/projects/dagr5998/icepack_ML/slurm-logs/%x_%A_%a.log
 #SBATCH --mail-user=dagr5998@colorado.edu
@@ -22,7 +22,7 @@ module purge
 module load anaconda
 conda activate icepack
 
-LOCATIONS=(centralarctic barents sibchuk coastalcanada)   
+LOCATIONS=(centralarctic barents sibchuk coastalcanada ross)   
 LOC=${LOCATIONS[$SLURM_ARRAY_TASK_ID]}
 
 echo "job       : ${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID}"
