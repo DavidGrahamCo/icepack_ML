@@ -11,7 +11,7 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=8G
-#SBATCH --time=04:00:00
+#SBATCH --time=2-00:00:00
 #SBATCH --array=0-4
 #SBATCH --export=NONE
 #SBATCH --output=/projects/dagr5998/icepack_ML/slurm-logs/%x_%A_%a.log
